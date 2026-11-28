@@ -171,7 +171,7 @@ class TestGeneration:
     @pytest.mark.asyncio
     async def test_multiview_from_task_and_front_required(self, client):
         await client.multiview_to_model(TASK_ID)
-        assert last_call(client)[2]["inputs"] == [{"task_id": TASK_ID}]
+        assert last_call(client)[2] == {"inputs": [{"task_id": TASK_ID}], "model": "v3.1-20260211"}
         with pytest.raises(TripoValidationError):
             await client.multiview_to_model([None, "https://x/l.png"])
 

@@ -117,7 +117,7 @@ async def main(region, budget, report_path):
                 local = os.path.join(workdir, f"{image.task_id}_image_local.png")
                 await client.download_file(image.output.image, local)
                 await run.task("image_to_model_local_upload", client.image_to_model(
-                    local, model_version="v2.5-20250123", texture=False, pbr=False))
+                    local, model_version="v3.1-20260211", texture=False, pbr=False))
             for retired in (client.refine_model("00000000-0000-0000-0000-000000000000"),
                             client.stylize_model("00000000-0000-0000-0000-000000000000", "voxel")):
                 try:

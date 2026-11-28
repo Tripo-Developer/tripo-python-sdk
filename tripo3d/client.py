@@ -456,7 +456,7 @@ class TripoClient:
         self,
         prompt: str,
         negative_prompt: Optional[str] = None,
-        model_version: str = "v2.5-20250123",
+        model_version: str = "v3.1-20260211",
         face_limit: Optional[int] = None,
         texture: Optional[bool] = True,
         pbr: Optional[bool] = True,
@@ -499,7 +499,7 @@ class TripoClient:
     async def image_to_model(
         self,
         image: InputLike,
-        model_version: str = "v2.5-20250123",
+        model_version: str = "v3.1-20260211",
         face_limit: Optional[int] = None,
         texture: Optional[bool] = True,
         pbr: Optional[bool] = True,
@@ -545,7 +545,7 @@ class TripoClient:
     async def multiview_to_model(
         self,
         images: Union[Sequence[Optional[InputLike]], str],
-        model_version: str = "v2.5-20250123",
+        model_version: str = "v3.1-20260211",
         face_limit: Optional[int] = None,
         texture: Optional[bool] = True,
         pbr: Optional[bool] = True,
@@ -783,7 +783,7 @@ class TripoClient:
         text_prompt: Optional[str] = None,
         image_prompt: Optional[InputLike] = None,
         style_image: Optional[InputLike] = None,
-        model_version: Optional[str] = "v2.5-20250123",
+        model_version: Optional[str] = "v3.0-20250812",
         **kwargs: Any,
     ) -> str:
         """
@@ -794,7 +794,7 @@ class TripoClient:
                                     of an imported file also works).
             text_prompt / image_prompt / style_image: Texture guidance; images may be local
                                     paths, URLs or file_tokens.
-            model_version: ``v2.5-20250123``, ``v3.0-20250812`` or ``v3.5-20260815``.
+            model_version: ``v3.0-20250812`` or ``v3.5-20260815``.
 
         Extra keyword arguments (e.g. ``delight``) are sent as-is.
         """
@@ -976,8 +976,7 @@ class TripoClient:
     ) -> str:
         """Segment a mesh (``POST /v3/mesh/segment``).
 
-        ``model``: ``v1.0-20250506`` (server default) or ``v2.0-20260430``; ``ref_image`` and the
-        other options are for v2.0 only.
+        ``model``: ``v2.0-20260430`` (server default).
         """
         payload: Dict[str, Any] = {"input": input}
         if model is not None:
@@ -994,7 +993,7 @@ class TripoClient:
     async def mesh_segmentation(
         self,
         original_model_task_id: str,
-        model_version: Optional[str] = "v1.0-20250506",
+        model_version: Optional[str] = "v2.0-20260430",
         segmentation_granularity: Optional[str] = None,
         ref_image: Optional[InputLike] = None,
         split_by_connectivity: Optional[bool] = None,

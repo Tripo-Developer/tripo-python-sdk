@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 (2026-12)
+
+### Changed
+
+- Updated default `model_version` values ahead of the Tripo apiv3 model retirement (`400 / 2015`):
+  - `text_to_model`, `image_to_model`, `multiview_to_model`: default changed from retired `v2.5-20250123` to `v3.1-20260211` (note: callers relying on the default model with `geometry_quality="detailed"` are billed at the v3.1 Ultra tier, +20 credits; omitting `texture_version` uses the server's v3.5 default rewrite).
+  - `texture_model`: default changed from retired `v2.5-20250123` to `v3.0-20250812`.
+  - `mesh_segmentation`: default changed from retired `v1.0-20250506` to `v2.0-20260430` (`mesh_completion` remains `v1.0-20250506`).
+- Migrated repository URLs to `Tripo-Developer/tripo-python-sdk`.
+
 ## 1.0.0 (2026-10)
 
 The Tripo v2 API is shut down on 2026-10-31. 1.0.0 moves every call to apiv3

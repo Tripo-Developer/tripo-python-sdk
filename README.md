@@ -194,11 +194,11 @@ asyncio.run(smart_uv("<task_id of a generated or imported model>"))
 
 ## Advanced Usage
 
-For more advanced usage examples, check out the [examples](https://github.com/VAST-AI-Research/tripo-python-sdk/tree/master/examples) directory.
+For more advanced usage examples, check out the [examples](https://github.com/Tripo-Developer/tripo-python-sdk/tree/master/examples) directory.
 
 ## API Reference
 
-The complete API documentation can be found [here](https://github.com/VAST-AI-Research/tripo-python-sdk/blob/master/docs/API.md).
+The complete API documentation can be found [here](https://github.com/Tripo-Developer/tripo-python-sdk/blob/master/docs/API.md).
 
 ## License
 

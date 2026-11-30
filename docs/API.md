@@ -144,7 +144,7 @@ usage = await client.get_usage(limit=50, offset=0)   # [TaskUsageItem(task_id, t
 task_id = await client.text_to_model(
     prompt="a cute red panda",
     negative_prompt=None,
-    model_version="v2.5-20250123",
+    model_version="v3.1-20260211",
     face_limit=None, texture=True, pbr=True,
     image_seed=None, model_seed=None, texture_seed=None,
     texture_quality="standard", geometry_quality="standard",
@@ -153,8 +153,8 @@ task_id = await client.text_to_model(
 )
 ```
 
-`model_version`: `v3.1-20260211`, `v3.0-20250812`, `v2.5-20250123`, `P1-20260311`,
-`P2-20260801`; `v1.4-20240625` is still accepted. `v2.0-20240919` is not available on apiv3.
+`model_version`: `v3.5-20261108`, `v3.1-20260211` (default), `v3.0-20250812`, `P1-20260311`,
+`P2-20260801`; `v1.4-20240625` is still accepted on text/image. `v2.5-20250123` is retired (`400 / 2015`); `v2.0-20240919` is not supported on apiv3 (`400 / 1004`).
 `texture_quality` also accepts `detailed`. `compress=True` sends `compress: "geometry"`.
 
 ### image_to_model
@@ -162,7 +162,7 @@ task_id = await client.text_to_model(
 ```python
 task_id = await client.image_to_model(
     image="./cat.png",
-    model_version="v2.5-20250123",
+    model_version="v3.1-20260211",
     texture_alignment="original_image", orientation="default",
     enable_image_autofix=False,
     # same quality / topology options as text_to_model
@@ -216,7 +216,7 @@ task_id = await client.image_to_depth("./cat.png", kind="gray", process_res=504)
 ```python
 task_id = await client.texture_model(
     original_model_task_id,
-    model_version="v2.5-20250123",          # v2.5-20250123 | v3.0-20250812 | v3.5-20260815
+    model_version="v3.0-20250812",          # v3.0-20250812 (default) | v3.5-20260815
     texture=True, pbr=True, texture_seed=None,
     texture_quality="standard",             # standard | detailed | fast (v3.5 only)
     texture_alignment="original_image",
@@ -374,5 +374,5 @@ creation is never retried.
 | `smart_lowpoly` model `P-v2.0-20251225` / `P-v3.0-20260909` | Sent as `v2.0` / `v3.0` (apiv3 rejects the full names) |
 | `bake_animation` | Ignored |
 | `refine_model`, `stylize_model` | No longer supported; raise `TripoValidationError` without calling the API |
-| Text/image model `v2.0-20240919` | Not available; use `v2.5-20250123` or newer |
+| Text/image model `v2.0-20240919` / `v2.5-20250123` | `v2.0-20240919` is unsupported (`400 / 1004`), `v2.5-20250123` is retired (`400 / 2015`); use `v3.1-20260211` or newer |
 | Status `banned` / `expired` | apiv3 reports both as `failed` with an `error_code` |

@@ -27,14 +27,23 @@ API_KEY = "tsk_legacy_contract"
 ALLOWED_MODELS = {
     "/v3/mesh/decimate": {"v1.0", "v2.0", "v3.0"},
     "/v3/animations/rig": {"v1.0-20240301", "v2.5-20260210", "v3.0-20260909"},
-    "/v3/mesh/segment": {"v1.0-20250506", "v2.0-20260430"},
-    "/v3/models/texture": {"v2.5-20250123", "v3.0-20250812", "v3.5-20260815"},
-    "/v3/generation/text-to-model": {"v3.1-20260211", "v3.0-20250812", "v2.5-20250123", "P1-20260311",
+    "/v3/mesh/segment": {"v2.0-20260430"},
+    "/v3/mesh/complete": {"v1.0-20250506"},
+    "/v3/models/texture": {"v3.0-20250812", "v3.5-20260815"},
+    "/v3/generation/text-to-model": {"v3.5-20261108", "v3.1-20260211", "v3.0-20250812", "P1-20260311",
                                      "P2-20260801", "v1.4-20240625"},
-    "/v3/generation/image-to-model": {"v3.1-20260211", "v3.0-20250812", "v2.5-20250123", "P1-20260311",
+    "/v3/generation/image-to-model": {"v3.5-20261108", "v3.1-20260211", "v3.0-20250812", "P1-20260311",
                                       "P2-20260801", "v1.4-20240625"},
-    "/v3/generation/multiview-to-model": {"v3.1-20260211", "v3.0-20250812", "v2.5-20250123", "P1-20260311",
+    "/v3/generation/multiview-to-model": {"v3.5-20261108", "v3.1-20260211", "v3.0-20250812", "P1-20260311",
                                           "P2-20260801"},
+}
+
+DEPRECATED_MODELS = {
+    "/v3/mesh/segment": {"v1.0-20250506"},
+    "/v3/models/texture": {"v2.5-20250123"},
+    "/v3/generation/text-to-model": {"v2.5-20250123"},
+    "/v3/generation/image-to-model": {"v2.5-20250123"},
+    "/v3/generation/multiview-to-model": {"v2.5-20250123", "v1.4-20240625"},
 }
 
 
@@ -65,6 +74,8 @@ class _Backend:
             return {"balance": 100.0, "frozen": 0.0}
         if method == "POST":
             model = (json_data or {}).get("model")
+            if model is not None and path in DEPRECATED_MODELS and model in DEPRECATED_MODELS[path]:
+                raise TripoAPIError(2015, f"model '{model}' has been deprecated")
             if model is not None and path in ALLOWED_MODELS and model not in ALLOWED_MODELS[path]:
                 raise TripoAPIError(1004, f"invalid model '{model}'")
             task_id = str(uuid.uuid4())
@@ -176,11 +187,11 @@ async def test_full_chain_like_the_published_workflows(legacy):
     assert [v is None for v in body["inputs"]] == [False, True, False, True]
 
     texture_file, texture_info = await node(legacy, "TripoTextureModel").generate_mesh(
-        model_info=info, model_version="v2.5-20250123", texture=True, pbr=True, texture_seed=42,
+        model_info=info, model_version="v3.0-20250812", texture=True, pbr=True, texture_seed=42,
         texture_quality="standard", texture_alignment="original_image", text_prompt="", image_prompt=None,
         style_image=None, part_names="", compress=False, bake=True)
     assert_model_file(texture_file, legacy)
-    assert server.created[-1] == ("/v3/models/texture", {"input": info["task_id"], "model": "v2.5-20250123",
+    assert server.created[-1] == ("/v3/models/texture", {"input": info["task_id"], "model": "v3.0-20250812",
                                                          "texture_seed": 42})
 
     created_before = len(server.created)
@@ -222,10 +233,12 @@ async def test_mesh_nodes(legacy):
         file_prefix="", output_directory="")
 
     seg = node(legacy, "TripoMeshSegmentation")
-    _, seg_v1 = await seg.generate_mesh(model_info=info, model_version="v1.0-20250506",
-                                        segmentation_granularity="balanced", ref_image=None,
-                                        split_by_connectivity=True)
-    assert server.created[-1] == ("/v3/mesh/segment", {"input": info["task_id"], "model": "v1.0-20250506"})
+    with pytest.raises(TripoAPIError) as exc_info:
+        await seg.generate_mesh(model_info=info, model_version="v1.0-20250506",
+                                segmentation_granularity="balanced", ref_image=None,
+                                split_by_connectivity=True)
+    assert exc_info.value.code == 2015
+
     _, seg_v2 = await seg.generate_mesh(model_info=info, model_version="v2.0-20260430",
                                         segmentation_granularity="detailed", ref_image=object(),
                                         split_by_connectivity=False)
@@ -235,9 +248,9 @@ async def test_mesh_nodes(legacy):
     assert body["ref_image"].startswith("file_")
 
     complete_file, _ = await node(legacy, "TripoMeshCompletion").generate_mesh(
-        model_info=seg_v1, model_version="v1.0-20250506", part_names="")
+        model_info=seg_v2, model_version="v1.0-20250506", part_names="")
     assert_model_file(complete_file, legacy)
-    assert server.created[-1] == ("/v3/mesh/complete", {"input": seg_v1["task_id"], "model": "v1.0-20250506"})
+    assert server.created[-1] == ("/v3/mesh/complete", {"input": seg_v2["task_id"], "model": "v1.0-20250506"})
 
     await node(legacy, "TripoSmartLowPoly").generate_mesh(
         model_info=info, model_version="P-v2.0-20251225", quad=False, part_names="", face_limit=10000, bake=True)

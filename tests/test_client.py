@@ -114,7 +114,7 @@ class TestGeneration:
         task_id = await client.text_to_model(prompt="a cat")
         assert task_id == TASK_ID
         assert last_call(client)[:3] == ("POST", "/v3/generation/text-to-model",
-                                         {"prompt": "a cat", "model": "v2.5-20250123"})
+                                         {"prompt": "a cat", "model": "v3.1-20260211"})
 
     @pytest.mark.asyncio
     async def test_text_to_model_full(self, client):
@@ -145,7 +145,7 @@ class TestGeneration:
     @pytest.mark.asyncio
     async def test_image_to_model_url_token_task_and_local(self, client, image_file):
         await client.image_to_model("https://x/a.png")
-        assert last_call(client)[2] == {"input": "https://x/a.png", "model": "v2.5-20250123"}
+        assert last_call(client)[2] == {"input": "https://x/a.png", "model": "v3.1-20260211"}
         await client.image_to_model("file_abc")
         assert last_call(client)[2]["input"] == "file_abc"
         await client.image_to_model(TASK_ID, model_version="P2-20260801", enable_image_autofix=True,
@@ -171,7 +171,7 @@ class TestGeneration:
     @pytest.mark.asyncio
     async def test_multiview_from_task_and_front_required(self, client):
         await client.multiview_to_model(TASK_ID)
-        assert last_call(client)[2]["inputs"] == [{"task_id": TASK_ID}]
+        assert last_call(client)[2] == {"inputs": [{"task_id": TASK_ID}], "model": "v3.1-20260211"}
         with pytest.raises(TripoValidationError):
             await client.multiview_to_model([None, "https://x/l.png"])
 
@@ -204,7 +204,7 @@ class TestPostProcessing:
     @pytest.mark.asyncio
     async def test_texture_model(self, client, image_file):
         await client.texture_model(TASK_ID)
-        assert last_call(client)[1:3] == ("/v3/models/texture", {"input": TASK_ID, "model": "v2.5-20250123"})
+        assert last_call(client)[1:3] == ("/v3/models/texture", {"input": TASK_ID, "model": "v3.0-20250812"})
         await client.texture_model(
             original_model_task_id=TASK_ID, model_version="v3.5-20260815", texture=True, pbr=False,
             texture_seed=42, texture_quality="fast", texture_alignment="geometry", part_names=["a", "b"],
@@ -316,6 +316,8 @@ class TestAnimation:
 class TestMesh:
     @pytest.mark.asyncio
     async def test_segmentation_v1_and_v2(self, client, image_file):
+        await client.mesh_segmentation(original_model_task_id=TASK_ID)
+        assert last_call(client)[1:3] == ("/v3/mesh/segment", {"input": TASK_ID, "model": "v2.0-20260430"})
         await client.mesh_segmentation(original_model_task_id=TASK_ID, model_version="v1.0-20250506")
         assert last_call(client)[1:3] == ("/v3/mesh/segment", {"input": TASK_ID, "model": "v1.0-20250506"})
         await client.mesh_segmentation(TASK_ID, model_version="v2.0-20260430", segmentation_granularity="detailed",

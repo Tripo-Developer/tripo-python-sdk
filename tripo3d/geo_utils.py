@@ -2,11 +2,15 @@
 Geographical utilities for network optimization.
 """
 
-import os
 import asyncio
-import aiohttp
-from typing import Optional, Dict, Any
+import os
 import warnings
+from typing import Any, Dict, Optional
+
+try:
+    import aiohttp
+except ImportError:
+    aiohttp = None  # type: ignore[assignment]
 
 
 class GeoDetector:
@@ -67,6 +71,9 @@ class GeoDetector:
     @classmethod
     async def _detect_via_api(cls, timeout: float) -> Optional[bool]:
         """Detect location via IP geolocation API."""
+        if aiohttp is None:
+            return None
+
         apis = [
             "http://ip-api.com/json/?fields=countryCode",
             "https://ipapi.co/json/",
